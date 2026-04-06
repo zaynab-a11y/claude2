@@ -1,0 +1,118 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(CLIENT)
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Client {
+  id         String     @id @default(cuid())
+  name       String
+  domain     String
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  users      User[]
+  keywords   Keyword[]
+  gscData    GSCData[]
+  activities Activity[]
+  reports    Report[]
+
+  @@map("clients")
+}
+
+model Keyword {
+  id               String           @id @default(cuid())
+  keyword          String
+  clientId         String
+  client           Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  currentPosition  Int?
+  previousPosition Int?
+  url              String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  rankingHistory   RankingHistory[]
+
+  @@map("keywords")
+}
+
+model RankingHistory {
+  id        String   @id @default(cuid())
+  keywordId String
+  keyword   Keyword  @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+  position  Int
+  date      DateTime @default(now())
+
+  @@map("ranking_history")
+}
+
+model GSCData {
+  id          String   @id @default(cuid())
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  clicks      Int      @default(0)
+  impressions Int      @default(0)
+  ctr         Float    @default(0)
+  position    Float    @default(0)
+  date        DateTime
+  query       String?
+  page        String?
+  createdAt   DateTime @default(now())
+
+  @@map("gsc_data")
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  clientId    String
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type        ActivityType
+  description String
+  createdAt   DateTime     @default(now())
+
+  @@map("activities")
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title     String
+  month     Int
+  year      Int
+  pdfUrl    String?
+  createdAt DateTime @default(now())
+
+  @@map("reports")
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum ActivityType {
+  BACKLINK
+  TECHNICAL
+  CONTENT
+  RANKING
+  OTHER
+}
