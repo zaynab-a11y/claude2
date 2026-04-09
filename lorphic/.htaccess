@@ -1,0 +1,12 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Deny access to includes
+<FilesMatch "^(config|db|auth|functions|header|footer|sidebar)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Pretty error pages
+ErrorDocument 403 /lorphic/login.php
+ErrorDocument 404 /lorphic/index.php
